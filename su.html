@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #d63384;
+            --secondary-color: #fff0f5;
+            --text-color: #4a4a4a;
+            --gold-accent: #d4af37;
+            --modal-overlay: rgba(50, 20, 30, 0.9);
+
+            /* COLORES DE LAS ROSAS (INTRO) */
+            --rose-red: #d60036;
+            --rose-inner: #990026;
+            --leaf-green: #2d6a22;
+            --stem-brown: #663300;
+
+            /* COLORES DE LOS PERSONAJES (TARJETAS) */
+            --body-blue: #2980b9;
+            --body-purple: #8e44ad;
+            --body-blue-aged: #5a7b94;
+            --body-purple-aged: #866a91;
+            
+            --body-pink: #ff69b4;
+            --skin-cream: #f5d0a9;
+            --heart-bg: #e91e63;
+            /* COLOR ACADÉMICO (Toga y Birrete) */
+            --academic-dark: #2c3e50; /* Un tono oscuro elegante */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Playfair Display', serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- FONDO ANIMADO GLOBAL (PÉTALOS CAYENDO) --- */
+        #petals-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .petal-bg {
+            position: absolute; top: -10%;
+            background-color: rgba(220, 20, 60, 0.5);
+            border-radius: 150% 0 150% 0;
+            animation: fall linear infinite, sway-fall ease-in-out infinite alternate;
+        }
+        @keyframes fall { 0% { top: -10%; } 100% { top: 110%; } }
+        @keyframes sway-fall { 0% { margin-left: 0; transform: rotate(0deg); } 100% { margin-left: 50px; transform: rotate(25deg); } }
+
+        /* --- PANTALLA INTRODUCCIÓN (ROSAS ROJAS) --- */
+        #intro-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: radial-gradient(circle at center, #0a0a1a 0%, #000000 100%);
+            z-index: 1000; transition: opacity 0.8s ease, transform 0.8s ease;
+            overflow: hidden;
+        }
+
+        #dense-flowers-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none;
+        }
+
+        .bg-flower-element {
+            position: absolute;
+            width: 60px; height: 90px;
+            animation: gentle-sway 4s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 8px rgba(220, 20, 60, 0.7));
+        }
+
+        @keyframes gentle-sway {
+            0% { transform: rotate(-5deg) scale(var(--scale-factor, 1)); }
+            100% { transform: rotate(5deg) scale(var(--scale-factor, 1)); }
+        }
+
+        /* Estilos SVG Rosa Intro */
+        .rose-petal-outer { fill: var(--rose-red); stroke: #ff3366; stroke-width: 0.5; }
+        .rose-petal-inner { fill: var(--rose-inner); }
+        .sepal-path { fill: var(--leaf-green); }
+        .stem-path { fill: none; stroke: var(--stem-brown); stroke-width: 3; }
+        .leaf-path { fill: var(--leaf-green); stroke: #1a4d13; stroke-width: 1; }
+
+        .button-container-front { position: relative; z-index: 10; padding: 20px; }
+
+        .btn-follow {
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 20px 60px;
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px rgba(214, 51, 132, 0.6);
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+        }
+
+        .btn-follow:hover {
+            background: var(--primary-color); color: white; transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(214, 51, 132, 0.8); text-shadow: none;
+        }
+
+        /* --- CONTENIDO PRINCIPAL --- */
+        #main-content {
+            display: none; opacity: 0; transition: opacity 1s ease;
+            padding: 40px 20px; width: 100%; max-width: 900px;
+            margin: 0 auto; position: relative; z-index: 10; text-align: center;
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.8); border: 2px solid var(--primary-color);
+            color: var(--primary-color); padding: 10px 30px; font-family: 'Great Vibes', cursive;
+            font-size: 1.5rem; cursor: pointer; border-radius: 50px; transition: all 0.3s ease;
+            margin-bottom: 30px; display: inline-block; backdrop-filter: blur(5px);
+        }
+        .btn-back:hover { background: var(--primary-color); color: white; transform: scale(1.05); }
+
+        .floral-frame {
+            border: 1px solid rgba(212, 175, 55, 0.2); padding: 40px;
+            border-radius: 20px; background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(5px);
+        }
+        .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; justify-items: center; }
+
+        .card {
+            background: white; border-radius: 15px; padding: 25px;
+            text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease; cursor: pointer;
+            border: 1px solid rgba(214, 51, 132, 0.1); width: 100%; max-width: 350px;
+        }
+        .card:hover { transform: translateY(-10px); }
+        
+        .card-image-wrapper { width: 160px; height: 150px; margin: 0 auto 10px auto; position: relative; }
+        
+        /* Estilos específicos de las tarjetas */
+        .heart-bg { fill: var(--heart-bg); filter: drop-shadow(0 5px 10px rgba(233, 30, 99, 0.3)); }
+        .person-head { fill: var(--skin-cream); }
+        .body-blue { fill: var(--body-blue); }
+        .body-purple { fill: var(--body-purple); }
+        .body-blue-aged { fill: var(--body-blue-aged); }
+        .body-purple-aged { fill: var(--body-purple-aged); }
+        .body-pink { fill: var(--body-pink); }
+        /* Estilo para el birrete Y la toga */
+        .academic-cap { fill: var(--academic-dark); stroke: var(--academic-dark); }
+        
+        
+        .card h3 { font-family: 'Great Vibes', cursive; font-size: 2.2rem; color: var(--primary-color); margin-bottom: 5px; }
+        .card p { font-size: 0.9rem; color: #777; font-style: italic; }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--modal-overlay); display: none; justify-content: center;
+            align-items: center; z-index: 2000; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            background: #fff; padding: 40px; border-radius: 20px;
+            max-width: 500px; width: 90%; text-align: center;
+            border: 2px solid var(--gold-accent); transform: scale(0.7);
+            transition: transform 0.3s ease; position: relative;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .close-btn { position: absolute; top: 10px; right: 20px; font-size: 2rem; cursor: pointer; color: #aaa; background: none; border: none; }
+        
+        @media (max-width: 600px) { .grid-container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div id="petals-container"></div>
+
+    <div id="intro-screen">
+        <div id="dense-flowers-container"></div>
+        <div class="button-container-front">
+            <button class="btn-follow" id="btnIntro">Sígueme</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <button class="btn-back" id="btnBack">← Regresar al Inicio</button>
+        <div class="floral-frame">
+            <div class="grid-container">
+                
+                <div class="card" onclick="openModal('modal1')">
+                    <div class="card-image-wrapper">
+                        <svg viewBox="0 0 100 100">
+                            <path class="heart-bg" d="M50 90 C 50 90, 10 65, 10 35 C 10 15, 30 10, 42 20 C 46 23, 50 30, 50 30 C 50 30, 54 23, 58 20 C 70 10, 90 15, 90 35 C 90 65, 50 90, 50 90 Z"/>
+                            <rect class="body-blue" x="28" y="50" width="20" height="30" rx="10" />
+                            <circle class="person-head" cx="38" cy="42" r="9" />
+                            <rect class="body-purple" x="52" y="50" width="20" height="30" rx="10" />
+                            <circle class="person-head" cx="62" cy="42" r="9" />
+                        </svg>
+                    </div>
+                    <h3>El Comienzo</h3> <p>Haz clic para ver más</p>
+                </div>
+
+                <div class="card" onclick="openModal('modal2')">
+                    <div class="card-image-wrapper">
+                        <svg viewBox="0 0 100 100">
+                            <path class="heart-bg" d="M50 90 C 50 90, 10 65, 10 35 C 10 15, 30 10, 42 20 C 46 23, 50 30, 50 30 C 50 30, 54 23, 58 20 C 70 10, 90 15, 90 35 C 90 65, 50 90, 50 90 Z"/>
+                            <rect class="body-blue" x="22" y="50" width="20" height="30" rx="10" />
+                            <circle class="person-head" cx="32" cy="42" r="9" />
+                            <rect class="body-purple" x="58" y="50" width="20" height="30" rx="10" />
+                            <circle class="person-head" cx="68" cy="42" r="9" />
+                            <rect class="body-pink" x="43" y="65" width="16" height="20" rx="8" />
+                            <circle class="person-head" cx="50" cy="58" r="7" />
+                        </svg>
+                    </div>
+                    <h3>Creciendo</h3> <p>La familia aumenta</p>
+                </div>
+
+                <div class="card" onclick="openModal('modal3')">
+                    <div class="card-image-wrapper">
+                        <svg viewBox="0 0 100 100">
+                            <path class="heart-bg" d="M50 90 C 50 90, 10 65, 10 35 C 10 15, 30 10, 42 20 C 46 23, 50 30, 50 30 C 50 30, 54 23, 58 20 C 70 10, 90 15, 90 35 C 90 65, 50 90, 50 90 Z"/>
+                            
+                            <rect class="body-blue" x="18" y="50" width="20" height="30" rx="10" />
+                            <circle class="person-head" cx="28" cy="42" r="9" />
+                            
+                            <rect class="body-purple" x="62" y="50" width="20" height="30" rx="10" />
+                            <circle class="person-head" cx="72" cy="42" r="9" />
+
+                            <path class="academic-cap" d="M 44 45 L 56 45 L 59 82 L 41 82 Z" />
+                            <circle class="person-head" cx="50" cy="38" r="7" />
+                            <rect class="academic-cap" x="44" y="32" width="12" height="5" />
+                            <polygon class="academic-cap" points="50,26 64,33 50,40 36,33" />
+                            <line class="academic-cap" x1="64" y1="33" x2="64" y2="48" stroke-width="1.5" stroke="currentColor"/>
+                        </svg>
+                    </div>
+                    <h3>Madurez</h3> <p>Verlos crecer</p>
+                </div>
+
+                <div class="card" onclick="openModal('modal4')">
+                    <div class="card-image-wrapper">
+                        <svg viewBox="0 0 100 100">
+                            <path class="heart-bg" d="M50 90 C 50 90, 10 65, 10 35 C 10 15, 30 10, 42 20 C 46 23, 50 30, 50 30 C 50 30, 54 23, 58 20 C 70 10, 90 15, 90 35 C 90 65, 50 90, 50 90 Z"/>
+                            
+                            <rect class="body-blue-aged" x="30" y="55" width="20" height="25" rx="10" />
+                            <circle class="person-head" cx="40" cy="47" r="9" /> 
+                            
+                            <rect class="body-purple-aged" x="50" y="55" width="20" height="25" rx="10" />
+                            <circle class="person-head" cx="60" cy="47" r="9" />
+
+                            <path d="M40 60 Q 50 70 60 60" stroke="#fff" stroke-width="2" fill="none"/>
+                        </svg>
+                    </div>
+                    <h3>Amor Eterno</h3> <p>Por siempre</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="genericModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeBtn">&times;</button>
+            <h2 style="font-family: 'Great Vibes', cursive; color: #d63384; font-size: 3rem; margin-bottom: 20px;" id="mTitle">Título</h2>
+            <div style="font-size: 1.1rem; line-height: 1.6; color: #555;" id="mText">Texto aquí</div>
+        </div>
+    </div>
+
+    <script>
+        // --- TEXTOS ---
+        const panelsData = {
+            'modal1': { title: "Nuestro Comienzo", text: "Aquí comenzó todo. Dos caminos que se unieron para crear una historia única llena de amor." },
+            'modal2': { title: "Creciendo Juntos", text: "El amor se multiplicó y una pequeña sorpresa llego a nuestra vida." },
+            'modal3': { title: "Madurez", text: "Viendo pasar el tiempo, nuestra familia crece y celebramos cada logro juntos." },
+            'modal4': { title: "Amor Eterno", text: "No importa cuántos años pasen, mi lugar favorito sigue siendo a tu lado, te amo mucho mamos :3." }
+        };
+
+        // --- NAVEGACIÓN ---
+        const btnIntro = document.getElementById('btnIntro');
+        const btnBack = document.getElementById('btnBack');
+        const introScreen = document.getElementById('intro-screen');
+        const mainContent = document.getElementById('main-content');
+
+        btnIntro.addEventListener('click', () => {
+            introScreen.style.opacity = '0'; introScreen.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                introScreen.style.display = 'none'; mainContent.style.display = 'block';
+                setTimeout(() => { mainContent.style.opacity = '1'; }, 50);
+            }, 800);
+        });
+
+        btnBack.addEventListener('click', () => {
+            mainContent.style.opacity = '0';
+            setTimeout(() => {
+                mainContent.style.display = 'none'; introScreen.style.display = 'flex';
+                setTimeout(() => { introScreen.style.opacity = '1'; introScreen.style.transform = 'scale(1)'; }, 50);
+            }, 800);
+        });
+
+        // --- MODALES ---
+        const modalOverlay = document.getElementById('genericModal');
+        const mTitle = document.getElementById('mTitle');
+        const mText = document.getElementById('mText');
+        const closeBtn = document.getElementById('closeBtn');
+        function openModal(id) { if(panelsData[id]) { mTitle.textContent = panelsData[id].title; mText.textContent = panelsData[id].text; modalOverlay.classList.add('active'); } }
+        function closeModal() { modalOverlay.classList.remove('active'); }
+        closeBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => { if(e.target === modalOverlay) closeModal(); });
+
+        // --- GENERADOR DE ROSAS ROJAS (FONDO INTRO) ---
+        function createDenseFlowers() {
+            const container = document.getElementById('dense-flowers-container');
+            const flowerCount = 150;
+            const svgTemplate = `
+                <svg class="flower-svg" viewBox="0 0 60 100">
+                    <path class="stem-path" d="M30 100 Q 35 70 30 50" />
+                    <path class="leaf-path" d="M30 80 Q 10 75 10 90 Q 20 95 30 85 Z" />
+                    <path class="leaf-path" d="M30 70 Q 50 65 50 80 Q 40 85 30 75 Z" />
+                    <g transform="translate(30, 40)">
+                        <path class="sepal-path" d="M-5 10 L0 0 L5 10 L0 15 Z" transform="rotate(180)"/>
+                        <path class="sepal-path" d="M-5 10 L0 0 L5 10 L0 15 Z" transform="rotate(210)"/>
+                        <path class="sepal-path" d="M-5 10 L0 0 L5 10 L0 15 Z" transform="rotate(150)"/>
+                        <circle class="rose-petal-outer" cx="0" cy="0" r="20" />
+                        <circle class="rose-petal-outer" cx="-8" cy="-5" r="15" />
+                        <circle class="rose-petal-outer" cx="8" cy="-5" r="15" />
+                        <circle class="rose-petal-outer" cx="0" cy="8" r="18" />
+                        <circle class="rose-petal-inner" cx="0" cy="-2" r="12" />
+                    </g>
+                </svg>
+            `;
+            for (let i = 0; i < flowerCount; i++) {
+                const flower = document.createElement('div');
+                flower.classList.add('bg-flower-element');
+                flower.innerHTML = svgTemplate;
+                flower.style.left = Math.random() * 100 + '%';
+                flower.style.top = Math.random() * 100 + '%';
+                const scale = Math.random() * 1.2 + 0.3;
+                const rotation = Math.random() * 360;
+                flower.style.setProperty('--scale-factor', scale);
+                flower.style.transform = `rotate(${rotation}deg) scale(${scale})`;
+                flower.style.animationDelay = -Math.random() * 5 + 's';
+                flower.style.opacity = Math.random() * 0.5 + 0.5;
+                container.appendChild(flower);
+            }
+        }
+
+        // --- PÉTALOS ROJOS CAYENDO ---
+        function createPetals() {
+            const container = document.getElementById('petals-container');
+            for (let i = 0; i < 20; i++) {
+                const petal = document.createElement('div'); petal.classList.add('petal-bg');
+                petal.style.left = Math.random() * 100 + 'vw';
+                const size = Math.random() * 10 + 5; petal.style.width = size + 'px'; petal.style.height = size + 'px';
+                petal.style.animationDuration = (Math.random() * 5 + 8) + 's'; petal.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(petal);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            createDenseFlowers();
+            createPetals();
+        });
+    </script>
+</body>
+</html>
